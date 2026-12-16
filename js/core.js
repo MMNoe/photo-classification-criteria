@@ -21,7 +21,7 @@ const LOADED = new Set();
 let DB = null, USER = null, ASSETS = null, DL = null, ME = null, CAN_EDIT = false, IS_OWNER = false, ROLE = 'researcher', READY = false, DB_FAIL = false;
 const NAMES = {}; const ASKED = new Set();
 const UI = {
-  view: 'overview', lib: { q: '', moment: '', usage: '', consent: '', status: '', sort: 'new', mode: 'grid', sel: [] },
+  view: 'checklist', lib: { q: '', moment: '', usage: '', consent: '', status: '', sort: 'new', mode: 'grid', sel: [] },
   chk: { moment: '', open: {} }, div: { tab: 'matrix', dim: 'subject', moment: 'daily', pick: [] },
   cls: { pid: null, filter: 'todo', moment: '', showOthers: false, tab: 'batch', bsel: [] },
   val: { list: 'queue', usage: '', moment: '', page: 0 },
@@ -172,12 +172,12 @@ document.addEventListener('focusout', () => setTimeout(() => { if (dirty && !typ
 
 /* ---------- 路由 ---------- */
 const NAV = [
-  ['overview', '研究總覽'], ['checklist', '收集清單'], ['library', '照片庫'],
+  ['checklist', '收集清單'], ['library', '照片庫'],
   ['diversity', '畫面差異'], ['classify', '研究者分類'], ['validate', '執行長驗證'],
   ['disagree', '差異分析'], ['findings', '研究發現'], ['criteria', '分類標準'],
-  ['questions', '研究問題'], ['settings', '專案設定']
+  ['questions', '研究問題']
 ];
-function route() { const h = location.hash.slice(1); UI.view = NAV.some(n => n[0] === h) ? h : 'overview'; document.body.classList.remove('navopen'); render(); window.scrollTo(0, 0); }
+function route() { const h = location.hash.slice(1); UI.view = NAV.some(n => n[0] === h) ? h : 'checklist'; document.body.classList.remove('navopen'); render(); window.scrollTo(0, 0); }
 window.addEventListener('hashchange', route);
 
 function render() {
@@ -245,27 +245,10 @@ ACT.lt = el => { const k = el.dataset.k, v = el.dataset.v, multi = el.dataset.m 
   el.dispatchEvent(new CustomEvent('lt', { bubbles: true })); };
 const ucolor = k => USE[k]?.c, mcolor = k => MOM[k]?.c;
 
-/* ---------- 匯出 ---------- */
-function csv(rows) { return '﻿' + rows.map(r => r.map(v => { v = Array.isArray(v) ? v.join('; ') : String(v ?? ''); return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }).join(',')).join('\r\n'); }
+/* ---------- 下載 ---------- */
 async function save(filename, data) {
   if (!DL) { toast('此檢視無法下載檔案'); return; }
   try { await DL.save({ filename, data }); } catch (e) { if (e?.code !== 'declined') toast('下載未完成：' + (e?.message || e?.code)); }
-}
-function exportPhotosCSV() {
-  const head = ['照片編號', '示範資料', '收集日期', '研究者', '時刻', '畫面編號', '畫面名稱', ...OBS.map(o => o.zh), ...VISUAL.map(v => v.zh), '潛在價值（解讀）', '可觀察行為（事實）', '研究者解讀', ...CONSENT_KEYS.map(c => '授權_' + c.zh), '分類者', '團隊預判用途（多數）', '執行長判斷', '執行長最終用途', '驗證模式', '執行長理由', '執行長關鍵因素', '一致程度', '差異原因'];
-  const rows = photos().map(p => { const v = S.validations.get(p.id) || {}, d = S.disagreements.get(p.id) || {}, cs = classOf(p.id).filter(hasClass);
-    return [p.id, p.demo ? '是' : '', p.date, nameOf(p.researcher), momentsOf(p).map(k => MOM[k]?.zh), arr(p.sceneIds), arr(p.sceneIds).map(i => S.scenes.get(i)?.name), ...OBS.map(o => p.obs?.[o.k] || ''), ...VISUAL.map(x => p.visual?.[x.k] || ''), arr(p.values), p.obsNote, p.interpNote, ...CONSENT_KEYS.map(c => p.consent?.[c.k] || ''), cs.map(c => nameOf(c.researcher)), arr(teamUsages(p.id)).map(u => USE[u].zh), VERDICT[v.verdict]?.zh || '', arr(v.final).map(u => USE[u]?.zh), v.mode ? (v.mode === 'independent' ? '獨立判斷' : '標準') : '', v.reason || '', arr(v.keyFactors), AGREE[agreement(p.id)]?.zh || '', arr(d.cats).map(c => DIS_CAT.find(x => x.k === c)?.zh || c)]; });
-  save('photo-research-photos-' + todayStr() + '.csv', csv([head, ...rows]));
-}
-function exportClassCSV() {
-  const head = ['照片編號', '研究者', '預判用途', '檢視狀態', ...USAGES.flatMap(u => [u.zh + '_因素', u.zh + '_理由']), '為何不適合其他用途', '不確定之處', '分類假設', '簡短理由', '信心程度', '更新時間', '修訂次數'];
-  const rows = [...S.classifications.values()].filter(hasClass).map(c => [c.photoId, nameOf(c.researcher), arr(c.usages).map(u => USE[u]?.zh), c.review ? REVIEW[c.review] : '', ...USAGES.flatMap(u => [arr(c.reasons?.[u.k]?.factors), c.reasons?.[u.k]?.text || '']), c.whyNot, c.uncertain, c.hypothesis, c.brief, CONF[c.confidence] || '', c.updatedAt ? new Date(c.updatedAt).toISOString() : '', arr(c.history).length]);
-  save('photo-research-classifications-' + todayStr() + '.csv', csv([head, ...rows]));
-}
-function exportJSON() {
-  const out = { exportedAt: new Date().toISOString(), schema: 'moment-photo-research/v1', note: '不含照片檔案；每筆紀錄透過照片識別碼對應到私有照片儲存。' };
-  COLS.forEach(c => out[c] = [...S[c].values()]);
-  save('photo-research-' + todayStr() + '.json', JSON.stringify(out, null, 2));
 }
 
 /* ---------- 啟動 ---------- */
@@ -286,7 +269,7 @@ function exportJSON() {
     S[c] = m;
     if (!changed && READY) { if (!snap.metadata.fromCache) LOADED.add(c); return; }
     if (!snap.metadata.fromCache) LOADED.add(c);
-    if (LOADED.size === COLS.length && !READY) { READY = true; clearTimeout(timer); setSync('已同步', 'ok'); if (ROLE === 'expert' && !location.hash) location.hash = 'validate'; }
+    if (LOADED.size === COLS.length && !READY) { READY = true; clearTimeout(timer); setSync('已同步', 'ok'); if (!S.scenes.size) initProject(); if (ROLE === 'expert' && !location.hash) location.hash = 'validate'; }
     computeRole(); schedule();
   }, err => { console.error(c, err); setSync('資料連線中斷，請重新整理頁面', 'warn'); }));
 })();

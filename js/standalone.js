@@ -71,24 +71,6 @@
     async save({ filename, data }) { const b = data instanceof Blob ? data : new Blob([data]); const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = filename; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000); return { status: 'saved' }; }
   };
 
-  /* ---------- 完整備份（含照片）與還原 ---------- */
-  const toDataURL = b => new Promise(r => { const f = new FileReader(); f.onload = () => r(f.result); f.readAsDataURL(b); });
-  window.backupAll = async () => {
-    await ready; const docs = Object.fromEntries(mem); const blobs = {};
-    const keys = await tx(BLOBS, 'readonly', s => s.getAllKeys());
-    for (const k of keys) { const b = await window.getBlob(k); if (b) blobs[k] = await toDataURL(b); }
-    return JSON.stringify({ schema: 'moment-photo-research/backup-v1', exportedAt: new Date().toISOString(), docs, blobs });
-  };
-  window.restoreAll = async (text, mode) => {
-    const data = JSON.parse(text); if (data.schema !== 'moment-photo-research/backup-v1') throw new Error('不是此工具的備份檔');
-    await ready;
-    if (mode === 'replace') { mem.clear(); await tx(DOCS, 'readwrite', s => s.clear()); }
-    for (const [p, d] of Object.entries(data.docs || {})) { if (mode !== 'replace' && mem.has(p)) continue; mem.set(p, d); await persist(p, d); }
-    for (const [k, uri] of Object.entries(data.blobs || {})) { const b = await (await fetch(uri)).blob(); await tx(BLOBS, 'readwrite', s => s.put(b, k)); }
-    new Set([...mem.keys()].map(colOf)).forEach(notify); ['scenes', 'photos', 'classifications', 'validations', 'sets', 'comparisons', 'disagreements', 'criteria', 'insights', 'config'].forEach(notify);
-  };
-  window.wipeAll = async () => { mem.clear(); await tx(DOCS, 'readwrite', s => s.clear()); await tx(BLOBS, 'readwrite', s => s.clear()); ['scenes', 'photos', 'classifications', 'validations', 'sets', 'comparisons', 'disagreements', 'criteria', 'insights', 'config'].forEach(notify); };
-
   navigator.storage?.persist?.().catch(() => {});
   const caps = { db, user, assets, downloads };
   window.claude = { use: async name => caps[name] ?? null };

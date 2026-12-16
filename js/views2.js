@@ -318,47 +318,6 @@ VIEWS.questions = () => {
 };
 ACT.mvQ = el => { const ks = Object.keys(Q_ST), i = S.insights.get(el.dataset.id); patch('insights', i.id, 'status', ks[Math.max(0, Math.min(2, ks.indexOf(i.status || 'open') + +el.dataset.d))]); };
 
-/* ================= Settings ================= */
-VIEWS.settings = () => {
-  const pr = project(), roles = S.config.get('roles')?.map || {}, adm = CAN_EDIT;
-  const people = uniq([ME, ...Object.keys(roles), ...photos().map(p => p.researcher), ...[...S.classifications.values()].map(c => c.researcher), ...[...S.validations.values()].map(v => v.recordedBy)]).filter(u => u && !DEMO_PEOPLE[u] && u !== 'anon' && !u.startsWith('recorded'));
-  const demoN = [...S.photos.values()].filter(p => p.demo).length;
-  return `<header class="vh"><div><h1>專案設定</h1><p class="lead">研究目標、角色權限、資料匯出與隱私設定。</p></div></header>
-  <section class="card"><h2>研究目標</h2>
-    <label class="fl">研究目標<input data-bind="config|project|target" value="${esc(pr.target)}" ${adm ? '' : 'disabled'}></label>
-    <label class="fl">研究範圍說明<textarea rows="2" data-bind="config|project|scope" ${adm ? '' : 'disabled'}>${esc(pr.scope)}</textarea></label>
-    <div class="g2"><label class="fl">目前研究階段<select data-bind="config|project|stage" ${adm ? '' : 'disabled'}>${STAGES.map(s => `<option value="${s.n}" ${(pr.stage || 1) == s.n ? 'selected' : ''}>階段 ${s.n} — ${esc(s.zh)}</option>`).join('')}</select></label>
-    <label class="fl">每個畫面的目標照片數<input type="number" min="1" max="20" data-bind="config|project|targetPerScene" value="${esc(pr.targetPerScene || 3)}" ${adm ? '' : 'disabled'}></label></div>
-  </section>
-  ${window.STANDALONE ? standaloneCard() : roleCard(people, roles, adm)}
-  <section class="card"><h2>匯出研究資料</h2><p class="note">匯出檔保留照片編號與所有研究紀錄的對應關係。照片檔案本身不包含在匯出中。</p>
-    <div class="row"><button class="btn" data-act="expPhotos">照片 CSV</button><button class="btn" data-act="expCls">分類 CSV</button><button class="btn" data-act="expJson">完整 JSON</button></div></section>
-  <section class="card"><h2>專案資料</h2>
-    <div class="row">${adm ? `<button class="btn" data-act="initProject">補齊預定義畫面</button><button class="btn" data-act="loadDemo" ${demoN ? 'disabled' : ''}>載入虛構示範資料</button><button class="btn danger" data-act="clearDemo" ${demoN ? '' : 'disabled'}>移除示範資料（${demoN} 張）</button>` : '<span class="mute">僅 Owner / Editor 可管理專案資料。</span>'}</div>
-    <p class="note">示範資料使用插圖與虛構人物，不含任何真實長者照片，並在介面上標示「示範」。</p></section>
-  <section class="card"><h2>隱私與授權原則</h2><ul class="plain">
-    <li>${window.STANDALONE ? '本機版：照片與紀錄只存在這台電腦的瀏覽器中，不會上傳；請勿在公用電腦上使用，並妥善保管備份檔。' : '照片存放於此工具的私有儲存空間，只有被分享此工具的組織成員能檢視'}；本工具不提供公開分享照片的功能。</li>
-    <li>每張照片需記錄研究使用、內部使用、家屬分享、公開使用四種授權狀態。分類用途的適合程度不等於實際使用授權。</li>
-    <li>預判用途缺少對應授權時，照片庫與分類介面會顯示警示。未取得授權的照片不得對外公開或分享。</li>
-    <li>本系統不使用 AI 自動分類，所有分類與標準都來自研究者與執行長的判斷。</li></ul></section>`;
-};
-document.addEventListener('change', e => { const el = e.target; if (el.dataset?.actChange === 'setRole') { const map = { ...(S.config.get('roles')?.map || {}), [el.dataset.id]: el.value }; S.config.get('roles') ? patch('config', 'roles', null, null, { map }) : put('config', 'roles', { map }); } });
-ACT.expPhotos = () => exportPhotosCSV(); ACT.expCls = () => exportClassCSV(); ACT.expJson = () => exportJSON();
-ACT.clearDemo = () => confirmBox('移除所有示範照片與相關的示範分類、驗證、標準與問題？你自己新增的資料不受影響。', async () => {
-  const D = demoData();
-  for (const p of D.photos) if (S.photos.has(p.id)) await del('photos', p.id);
-  for (const c of D.cls) if (S.classifications.has(c.id)) await del('classifications', c.id);
-  for (const c of [...S.classifications.values()]) if (c.photoId?.startsWith('P-DEMO')) await del('classifications', c.id);
-  for (const v of D.vals) if (S.validations.has(v.id)) await del('validations', v.id);
-  for (const x of D.dis) if (S.disagreements.has(x.id)) await del('disagreements', x.id);
-  for (const x of D.crit) if (S.criteria.has(x.id)) await del('criteria', x.id);
-  for (const x of D.ins) if (S.insights.has(x.id)) await del('insights', x.id);
-  for (const x of D.sets) if (S.sets.has(x.id)) await del('sets', x.id);
-  for (const x of D.comps) if (S.comparisons.has(x.id)) await del('comparisons', x.id);
-  if (S.scenes.has('UX-01') && S.scenes.get('UX-01').demo) await del('scenes', 'UX-01');
-  toast('已移除示範資料');
-});
-
 /* ---------- 批次分類 ---------- */
 function batchView() {
   const C = UI.cls, w = canWrite() && ROLE !== 'expert';
@@ -416,25 +375,3 @@ ACT.bApply = () => {
   toast(`已套用到 ${ids.length} 張照片`); UI.cls.bsel = []; LOCAL.batch = { ...B, text: B.text }; schedule();
 };
 document.addEventListener('input', e => { const t = e.target; if (t.classList?.contains('vnote')) (LOCAL.vnote ||= {})[t.dataset.pid] = t.value; });
-function roleCard(people, roles, adm) { return `  <section class="card"><h2>角色權限</h2>
-    <p class="note">登入與存取由 claude.ai 帳號控制：只有被分享此工具的人可以開啟。貢獻者以上可寫入研究資料並上傳照片；檢視者只能閱讀。下方的研究角色決定每個人看到的操作介面，由擁有者／編輯者指派。</p>
-    <table class="tbl"><thead><tr><th>成員</th><th>研究角色</th></tr></thead><tbody>${people.map(u => `<tr><td>${esc(nameOf(u))}${u === ME ? '（你）' : ''}</td><td>${adm ? `<select data-act-change="setRole" data-id="${esc(u)}">${Object.entries(ROLES).map(([k, v]) => `<option value="${k}" ${(roles[u] || (u === ME && IS_OWNER ? 'lead' : 'researcher')) === k ? 'selected' : ''}>${v}</option>`).join('')}</select>` : esc(ROLES[roles[u] || 'researcher'])}</td></tr>`).join('')}</tbody></table>
-    <p class="note">成員第一次開啟並寫入資料後，就會出現在列表中。</p>
-  </section>
-`; }
-function standaloneCard() {
-  return `<section class="card"><h2>本機版資料</h2>
-    <p class="note">這個版本的所有資料與照片只存在這台電腦的瀏覽器中，不會上傳到任何伺服器。換電腦、換瀏覽器或清除瀏覽資料都會看不到，請定期下載完整備份。</p>
-    <label class="fl">我的名字（顯示在研究紀錄上）<input id="myName" value="${esc(localStorage.getItem('prt-name') || '')}" placeholder="例如：研究員 林"></label>
-    <div class="row"><button class="btn sm" data-act="saveName">儲存名字</button></div>
-    <div class="divider"></div>
-    <div class="row"><button class="btn pri" data-act="backup">下載完整備份（含照片）</button>
-      <label class="btn">從備份還原<input type="file" accept=".json,application/json" id="restoreFile" hidden></label>
-      <button class="btn danger" data-act="wipe">清除這台電腦上的所有資料</button></div>
-    <p class="note">還原時，已存在的紀錄會保留，只加入備份中沒有的部分。備份檔包含照片，請妥善保管，不要公開分享。</p>
-  </section>`;
-}
-ACT.saveName = () => { localStorage.setItem('prt-name', $('#myName').value.trim()); delete NAMES[ME]; ASKED.delete(ME); toast('已儲存'); schedule(); };
-ACT.backup = async () => { setSync('準備備份…'); try { const t = await window.backupAll(); await save('photo-research-backup-' + todayStr() + '.json', t); setSync('已下載備份', 'ok'); } catch (e) { toast('備份失敗：' + e.message); } };
-ACT.wipe = () => confirmBox('確定清除這台電腦上的所有研究資料與照片？此動作無法復原，建議先下載完整備份。', async () => { await window.wipeAll(); toast('已清除'); });
-document.addEventListener('change', async e => { if (e.target.id !== 'restoreFile' || !e.target.files[0]) return; try { await window.restoreAll(await e.target.files[0].text(), 'merge'); toast('已從備份還原'); } catch (err) { toast('還原失敗：' + err.message); } e.target.value = ''; });
