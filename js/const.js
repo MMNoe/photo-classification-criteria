@@ -1,13 +1,13 @@
 'use strict';
 /* ---------- 研究架構常數（可擴充） ---------- */
 const MOMENTS = [
-  { k: 'care', zh: '照護時刻', en: 'Care Moments', pre: 'CA', c: '#3d7f8a' },
-  { k: 'daily', zh: '日常生活時刻', en: 'Daily Living Moments', pre: 'DL', c: '#6f8a34' },
-  { k: 'social', zh: '人際互動時刻', en: 'Social Interaction Moments', pre: 'SI', c: '#b8742f' },
-  { k: 'activity', zh: '活動參與時刻', en: 'Activity Participation Moments', pre: 'AP', c: '#5468ad' },
-  { k: 'achieve', zh: '個人成就時刻', en: 'Achievement Moments', pre: 'AC', c: '#a8506b' },
-  { k: 'celebrate', zh: '節慶與特殊事件', en: 'Celebration & Special Events', pre: 'CE', c: '#8257a6' },
-  { k: 'unexpected', zh: '意外發現時刻', en: 'Unexpected Moments', pre: 'UX', c: '#6d6a63' }
+  { k: 'care', zh: '照護時刻', pre: 'CA', c: '#3d7f8a' },
+  { k: 'daily', zh: '日常生活時刻', pre: 'DL', c: '#6f8a34' },
+  { k: 'social', zh: '人際互動時刻', pre: 'SI', c: '#b8742f' },
+  { k: 'activity', zh: '活動參與時刻', pre: 'AP', c: '#5468ad' },
+  { k: 'achieve', zh: '個人成就時刻', pre: 'AC', c: '#a8506b' },
+  { k: 'celebrate', zh: '節慶與特殊事件', pre: 'CE', c: '#8257a6' },
+  { k: 'unexpected', zh: '意外發現時刻', pre: 'UX', c: '#6d6a63' }
 ];
 const MOM = Object.fromEntries(MOMENTS.map(m => [m.k, m]));
 
@@ -21,20 +21,20 @@ const SCENE_SEED = {
 };
 
 const USAGES = [
-  { k: 'public', zh: '公開宣傳', en: 'Public Promotion', c: '#2f68a8' },
-  { k: 'family', zh: '家屬分享', en: 'Family Sharing', c: '#bb5a36' },
-  { k: 'internal', zh: '機構內部存檔', en: 'Internal Documentation', c: '#66707d' },
-  { k: 'wall', zh: '中心牆面展示', en: 'Wall Display', c: '#3a8556' }
+  { k: 'public', zh: '公開宣傳', c: '#2f68a8' },
+  { k: 'family', zh: '家屬分享', c: '#bb5a36' },
+  { k: 'internal', zh: '機構內部存檔', c: '#66707d' },
+  { k: 'wall', zh: '中心牆面展示', c: '#3a8556' }
 ];
 const USE = Object.fromEntries(USAGES.map(u => [u.k, u]));
 const REVIEW = { reject: '不選用', unsure: '不確定，需要進一步確認' };
 
 const OBS = [
-  { k: 'subject', zh: 'Subject 主體', o: ['個人', '雙人', '小團體', '大團體', '無明確人物主體'] },
-  { k: 'interaction', zh: 'Interaction 互動對象', o: ['獨自進行', '長者與長者', '長者與照服員', '長者與帶課老師', '長者與家屬'] },
-  { k: 'assistance', zh: 'Level of Assistance 協助程度', o: ['自主完成', '口頭引導', '部分協助', '較多協助', '無法從照片判斷'] },
-  { k: 'phase', zh: 'Activity Phase 行為階段', o: ['開始或準備', '教學或引導', '活動過程', '完成瞬間', '成果展示'] },
-  { k: 'emotion', zh: 'Emotional Expression 情緒表達', o: ['平常', '專注', '愉悅', '驚喜', '成就感相關表現', '其他', '無法判斷'] }
+  { k: 'subject', zh: '主體', o: ['個人', '雙人', '小團體', '大團體', '無明確人物主體'] },
+  { k: 'interaction', zh: '互動對象', o: ['獨自進行', '長者與長者', '長者與照服員', '長者與帶課老師', '長者與家屬'] },
+  { k: 'assistance', zh: '協助程度', o: ['自主完成', '口頭引導', '部分協助', '較多協助', '無法從照片判斷'] },
+  { k: 'phase', zh: '行為階段', o: ['開始或準備', '教學或引導', '活動過程', '完成瞬間', '成果展示'] },
+  { k: 'emotion', zh: '情緒表達', o: ['平常', '專注', '愉悅', '驚喜', '成就感相關表現', '其他', '無法判斷'] }
 ];
 const VISUAL = [
   { k: 'clarity', zh: '主體清晰度', o: ['高', '中', '低'] },
@@ -45,30 +45,30 @@ const VISUAL = [
   { k: 'repeat', zh: '畫面是否具有重複性', o: ['低', '中', '高'] }
 ];
 const VALUES = ['自主性', '生活自理', '個人能力', '人際連結', '社會參與', '照護支持', '尊嚴與尊重', '自我價值', '情感交流', '紀念價值'];
-const FACTORS = ['Moment Type', '自主性', '生活自理', '個人能力', '人際互動', '主體清晰', '臉部清楚', '個人辨識度', '活動參與程度', '畫面敘事性', '情緒表達', '紀念價值', '隱私與敏感性', '照片重複性', '其他'];
-const CONF = { high: 'High 高', medium: 'Medium 中', low: 'Low 低' };
+const FACTORS = ['時刻類型', '自主性', '生活自理', '個人能力', '人際互動', '主體清晰', '臉部清楚', '個人辨識度', '活動參與程度', '畫面敘事性', '情緒表達', '紀念價值', '隱私與敏感性', '照片重複性', '其他'];
+const CONF = { high: '高', medium: '中', low: '低' };
 
 const VERDICT = {
-  agree: { zh: '同意', en: 'Agree', c: '#3a8556' },
-  partial: { zh: '部分同意', en: 'Partially Agree', c: '#b8862f' },
-  disagree: { zh: '不同意', en: 'Disagree', c: '#b4483a' },
-  unsure: { zh: '不確定', en: 'Unsure', c: '#6d6a63' }
+  agree: { zh: '同意', c: '#3a8556' },
+  partial: { zh: '部分同意', c: '#b8862f' },
+  disagree: { zh: '不同意', c: '#b4483a' },
+  unsure: { zh: '不確定', c: '#6d6a63' }
 };
 const AGREE = {
   agree: { zh: '一致', c: '#3a8556' }, partial: { zh: '部分一致', c: '#b8862f' },
   disagree: { zh: '不一致', c: '#b4483a' }, unsure: { zh: '待釐清', c: '#6d6a63' }
 };
 const DIS_CAT = [
-  { k: 'moment', zh: 'Moment Interpretation', d: '對 Moment 的理解不同' },
-  { k: 'usage', zh: 'Usage Interpretation', d: '對用途的理解不同' },
-  { k: 'quality', zh: 'Visual Quality', d: '畫面品質的判斷不同' },
-  { k: 'value', zh: 'Value Interpretation', d: '對照片傳達價值的理解不同' },
-  { k: 'subject', zh: 'Subject Preference', d: '人物主體偏好不同' },
-  { k: 'context', zh: 'Context Dependency', d: '缺少場域或活動脈絡' },
-  { k: 'privacy', zh: 'Privacy & Sensitivity', d: '隱私或敏感性考量' },
-  { k: 'missing', zh: 'Missing Criteria', d: '存在原本沒有掌握的分類標準' },
-  { k: 'other', zh: 'Other', d: '其他原因' },
-  { k: 'unknown', zh: 'Unknown', d: '原因尚未釐清' }
+  { k: 'moment', zh: '時刻理解', d: '對時刻的理解不同' },
+  { k: 'usage', zh: '用途理解', d: '對用途的理解不同' },
+  { k: 'quality', zh: '畫面品質', d: '畫面品質的判斷不同' },
+  { k: 'value', zh: '價值理解', d: '對照片傳達價值的理解不同' },
+  { k: 'subject', zh: '主體偏好', d: '人物主體偏好不同' },
+  { k: 'context', zh: '脈絡依賴', d: '缺少場域或活動脈絡' },
+  { k: 'privacy', zh: '隱私與敏感性', d: '隱私或敏感性考量' },
+  { k: 'missing', zh: '缺少的標準', d: '存在原本沒有掌握的分類標準' },
+  { k: 'other', zh: '其他', d: '其他原因' },
+  { k: 'unknown', zh: '未知', d: '原因尚未釐清' }
 ];
 const CONSENT_KEYS = [
   { k: 'research', zh: '研究使用' }, { k: 'internal', zh: '內部使用' },
@@ -79,26 +79,26 @@ const CONSENT_ST = { granted: '已授權', pending: '待確認', denied: '未授
 const USAGE_CONSENT = { public: 'public', family: 'family', internal: 'internal', wall: 'internal' };
 
 const CRIT_ST = {
-  hypothesis: { zh: 'Hypothesis 假設', c: '#6d6a63' },
-  preliminary: { zh: 'Preliminary Supported 初步支持', c: '#3a8556' },
-  explore: { zh: 'Needs Further Exploration 待探索', c: '#b8862f' }
+  hypothesis: { zh: '假設', c: '#6d6a63' },
+  preliminary: { zh: '初步支持', c: '#3a8556' },
+  explore: { zh: '待探索', c: '#b8862f' }
 };
 const INS_KIND = {
   finding: { zh: '已獲研究支持的發現', side: 'known' },
   factor: { zh: '初步確認的分類因素', side: 'known' },
-  relation: { zh: 'Moment–Usage Relationship', side: 'known' },
+  relation: { zh: '時刻與用途的關係', side: 'known' },
   hypothesis: { zh: '尚未確認的分類假設', side: 'unknown' },
   unexplained: { zh: '無法解釋的分類差異', side: 'unknown' },
   missing: { zh: '缺少的研究素材', side: 'unknown' },
   question: { zh: '新的研究問題', side: 'unknown' },
-  activity: { zh: '下一步 Research Activity', side: 'unknown' }
+  activity: { zh: '下一步研究活動', side: 'unknown' }
 };
 const Q_ST = { open: '待探索', exploring: '探索中', resolved: '已釐清' };
 const ROLES = { lead: '研究主持人', researcher: '研究者', expert: '執行長（專家）', observer: '觀察者（唯讀）' };
 const STAGES = [
-  { n: 1, zh: 'Moment-based Photo Collection', d: '依 Moment 收集具差異性的照片' },
-  { n: 2, zh: 'Researcher-led Classification', d: '研究者獨立預判用途與理由' },
-  { n: 3, zh: 'Expert Validation', d: '執行長以低負擔方式驗證' }
+  { n: 1, zh: '以時刻為基礎的照片收集', d: '依時刻收集具差異性的照片' },
+  { n: 2, zh: '研究者主導的分類', d: '研究者獨立預判用途與理由' },
+  { n: 3, zh: '專家驗證', d: '執行長以低負擔方式驗證' }
 ];
 
 function seedScenes() {
@@ -167,7 +167,7 @@ function demoData() {
     V('P-DEMO-01', 'agree', ['family'], ['family']),
     V('P-DEMO-03', 'partial', ['public'], ['public', 'wall'], { reason: '牆面展示要能看到長者的臉，家屬來訪時才認得出', keyFactors: ['臉部清楚', '個人辨識度'], note: '口述：「牆上的照片是給長者自己和家屬看的」' }),
     V('P-DEMO-05', 'partial', ['family', 'wall', 'internal'], ['family', 'wall'], { reason: '作品照也要存檔，評鑑時可用', keyFactors: ['紀念價值'], note: '' }),
-    V('P-DEMO-06', 'disagree', ['internal'], ['public'], { reason: '看不出在做什麼，外人會以為只是聊天，不代表我們的服務', keyFactors: ['畫面敘事性', 'Moment Type'], note: '口述：「宣傳照要看得出活動內容」' }),
+    V('P-DEMO-06', 'disagree', ['internal'], ['public'], { reason: '看不出在做什麼，外人會以為只是聊天，不代表我們的服務', keyFactors: ['畫面敘事性', '時刻類型'], note: '口述：「宣傳照要看得出活動內容」' }),
     V('P-DEMO-07', 'disagree', ['internal', 'family'], ['public', 'internal'], { reason: '平視很好，但照服員是主角，宣傳要以長者為主', keyFactors: ['人際互動'], note: '新因素：宣傳照中「誰是主角」', mode: 'independent', independent: ['internal', 'family'] }),
     V('P-DEMO-08', 'agree', ['family', 'wall'], ['family', 'wall']),
     V('P-DEMO-10', 'unsure', [], ['internal'], { note: '要看長者本人是否喜歡這張' }),
@@ -186,15 +186,15 @@ function demoData() {
   ];
   const ins = [
     { id: 'K-DEMO-1', kind: 'finding', title: '紀念性時刻（生日、作品）在家屬分享上判斷一致', body: '生日與作品照在研究團隊與執行長之間一致度最高。', photoIds: ['P-DEMO-08', 'P-DEMO-05', 'P-DEMO-01'], status: 'resolved' },
-    { id: 'K-DEMO-2', kind: 'factor', title: '「看得出活動內容」是公開宣傳的關鍵因素', body: '詳見 Criteria：畫面敘事性。', photoIds: ['P-DEMO-06'], status: 'resolved' },
+    { id: 'K-DEMO-2', kind: 'factor', title: '「看得出活動內容」是公開宣傳的關鍵因素', body: '詳見分類標準：畫面敘事性。', photoIds: ['P-DEMO-06'], status: 'resolved' },
     { id: 'Q-DEMO-1', kind: 'question', title: '照服員在畫面中的角色如何影響用途？', body: '照護時刻的照片中，照服員常為視覺主角。執行長是否對所有用途都偏好長者為主角？', photoIds: ['P-DEMO-07', 'P-DEMO-02'], status: 'open', next: '收集 3–5 張照服員/長者主角比例不同的照護照片，進行獨立驗證。' },
     { id: 'Q-DEMO-2', kind: 'unexplained', title: '日常閱讀照片為何難以判斷？', body: '執行長表示要看長者本人意願——是否存在「長者自我呈現偏好」這個維度？', photoIds: ['P-DEMO-10'], status: 'exploring' },
     { id: 'Q-DEMO-3', kind: 'missing', title: '缺少「長者主動表達需求」的畫面', body: '照護時刻的長者主體性畫面幾乎沒有收集到。', photoIds: [], status: 'open' },
-    { id: 'Q-DEMO-4', kind: 'activity', title: '下次場域：以獨立判斷模式驗證 5 張照護時刻照片', body: '降低 anchoring，檢驗「長者為主角」假設。', photoIds: [], status: 'open' },
+    { id: 'Q-DEMO-4', kind: 'activity', title: '下次場域：以獨立判斷模式驗證 5 張照護時刻照片', body: '降低錨定效應，檢驗「長者為主角」假設。', photoIds: [], status: 'open' },
     { id: 'Q-DEMO-5', kind: 'hypothesis', title: '較多協助的畫面只適合內部存檔', body: '尚未經執行長驗證。', photoIds: ['P-DEMO-11', 'P-DEMO-02'], status: 'open' }
   ];
   const sets = [{ id: 'SET-DEMO-1', name: '燈籠課：教學 → 製作 → 成品', photoIds: ['P-DEMO-04', 'P-DEMO-03', 'P-DEMO-05'], usages: ['family', 'wall'], narrative: '一組照片呈現從學習到完成的過程，比單張更能傳達長者的能力與投入。', note: '研究問題：整組的價值是否高於單張？', createdBy: 'demo-r1', createdAt: Date.now() - 10 * 864e5 }];
-  const comps = [{ id: 'CMP-DEMO-1', moment: 'daily', photoIds: ['P-DEMO-01', 'P-DEMO-02'], same: '同為進食場景、中景、室內', diff: '協助程度不同（自主 vs 部分協助）；臉部辨識度不同', factors: '協助程度可能影響家屬分享的意願', createdBy: 'demo-r1', createdAt: Date.now() - 12 * 864e5 }];
+  const comps = [{ id: 'CMP-DEMO-1', moment: 'daily', photoIds: ['P-DEMO-01', 'P-DEMO-02'], same: '同為進食場景、中景、室內', diff: '協助程度不同（自主 對比 部分協助）；臉部辨識度不同', factors: '協助程度可能影響家屬分享的意願', createdBy: 'demo-r1', createdAt: Date.now() - 12 * 864e5 }];
   const unexpected = { id: 'UX-01', code: 'UX-01', name: '長者教導其他長者', moment: 'unexpected', order: 0, desc: '場域中觀察到長者自發扮演教學者的畫面（示範）。', notes: '可能與「自我價值」高度相關。', status: 'auto', predefined: false, demo: true };
   return { photos, cls, vals, dis, crit, ins, sets, comps, unexpected };
 }

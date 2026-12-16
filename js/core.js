@@ -55,7 +55,7 @@ function sceneStatus(sc) {
   const n = photosOfScene(sc.id).length, target = project().targetPerScene || 3;
   return n === 0 ? 'none' : n >= target ? 'done' : 'partial';
 }
-const SC_ST = { none: '未收集 Not Collected', partial: '部分收集 Partially', done: '已收集 Collected' };
+const SC_ST = { none: '未收集', partial: '部分收集', done: '已收集' };
 const isQueued = p => !S.validations.get(p.id)?.verdict && classOf(p.id).some(hasClass);
 function consentOk(p, usage) { return p.consent?.[USAGE_CONSENT[usage]] === 'granted'; }
 const canWrite = () => READY && ROLE !== 'observer';
@@ -143,7 +143,7 @@ async function shrink(file) {
 async function uploadFiles(files, sceneId) {
   files = [...files].filter(f => f.type.startsWith('image/') || /\.(jpe?g|png|heic|webp)$/i.test(f.name));
   if (!files.length) return;
-  if (!ASSETS) { toast('此帳號無上傳權限（需 Contributor 以上），或照片儲存尚未就緒'); return; }
+  if (!ASSETS) { toast('此帳號無上傳權限（需貢獻者以上），或照片儲存尚未就緒'); return; }
   if (!canWrite()) { toast('目前角色為唯讀'); return; }
   const sc = sceneId && S.scenes.get(sceneId); let done = 0, last = null;
   for (const f of files) {
@@ -172,10 +172,10 @@ document.addEventListener('focusout', () => setTimeout(() => { if (dirty && !typ
 
 /* ---------- 路由 ---------- */
 const NAV = [
-  ['overview', 'Research Overview', '研究總覽'], ['checklist', 'Photo Collection Checklist', '收集清單'], ['library', 'Photo Library', '照片庫'],
-  ['diversity', 'Photo Diversity', '畫面差異'], ['classify', 'Photo Classification', '研究者分類'], ['validate', 'Expert Validation', '執行長驗證'],
-  ['disagree', 'Disagreement Analysis', '差異分析'], ['findings', 'Findings & Insights', '研究發現'], ['criteria', 'Criteria Library', '分類標準'],
-  ['questions', 'Research Questions', '研究問題'], ['settings', 'Project Settings', '專案設定']
+  ['overview', '研究總覽'], ['checklist', '收集清單'], ['library', '照片庫'],
+  ['diversity', '畫面差異'], ['classify', '研究者分類'], ['validate', '執行長驗證'],
+  ['disagree', '差異分析'], ['findings', '研究發現'], ['criteria', '分類標準'],
+  ['questions', '研究問題'], ['settings', '專案設定']
 ];
 function route() { const h = location.hash.slice(1); UI.view = NAV.some(n => n[0] === h) ? h : 'overview'; document.body.classList.remove('navopen'); render(); window.scrollTo(0, 0); }
 window.addEventListener('hashchange', route);
@@ -183,10 +183,10 @@ window.addEventListener('hashchange', route);
 function render() {
   $$('#nav a').forEach(a => a.classList.toggle('on', a.dataset.v === UI.view));
   $$('#bnav a').forEach(a => a.classList.toggle('on', a.dataset.v === UI.view));
-  const n = NAV.find(n => n[0] === UI.view); $('#crumb').textContent = n[2] + ' · ' + n[1];
+  const n = NAV.find(n => n[0] === UI.view); $('#crumb').textContent = n[1];
   $('#role').textContent = READY ? ROLES[ROLE] : '';
   const v = $('#view');
-  if (DB_FAIL) { v.innerHTML = `<div class="empty"><h2>需要登入才能存取研究資料</h2><p>此工具的照片與研究紀錄只對受邀的研究團隊開放。請以 claude.ai 帳號登入，並請研究主持人將你加入此工具（Contributor 以上可寫入）。</p></div>`; return; }
+  if (DB_FAIL) { v.innerHTML = `<div class="empty"><h2>需要登入才能存取研究資料</h2><p>此工具的照片與研究紀錄只對受邀的研究團隊開放。請以 claude.ai 帳號登入，並請研究主持人將你加入此工具（貢獻者以上可寫入）。</p></div>`; return; }
   if (!READY) { v.innerHTML = `<div class="empty"><p class="mute">正在載入研究資料…</p></div>`; return; }
   try { v.innerHTML = VIEWS[UI.view](); VIEWS[UI.view + 'After']?.(v); }
   catch (e) { console.error(e); v.innerHTML = `<div class="empty"><p>畫面發生錯誤：${esc(e.message)}</p></div>`; }
@@ -252,18 +252,18 @@ async function save(filename, data) {
   try { await DL.save({ filename, data }); } catch (e) { if (e?.code !== 'declined') toast('下載未完成：' + (e?.message || e?.code)); }
 }
 function exportPhotosCSV() {
-  const head = ['PhotoID', 'Demo', 'CollectionDate', 'Researcher', 'Moments', 'SceneIDs', 'SceneNames', ...OBS.map(o => o.k), ...VISUAL.map(v => 'visual_' + v.k), 'PotentialValues(interpretation)', 'ObservedBehavior(fact)', 'ResearcherInterpretation', ...CONSENT_KEYS.map(c => 'consent_' + c.k), 'ClassifiedBy', 'TeamPredictedUsages(majority)', 'ExpertVerdict', 'ExpertFinalUsages', 'ValidationMode', 'ExpertReason', 'ExpertKeyFactors', 'Agreement', 'DisagreementCategories'];
+  const head = ['照片編號', '示範資料', '收集日期', '研究者', '時刻', '畫面編號', '畫面名稱', ...OBS.map(o => o.zh), ...VISUAL.map(v => v.zh), '潛在價值（解讀）', '可觀察行為（事實）', '研究者解讀', ...CONSENT_KEYS.map(c => '授權_' + c.zh), '分類者', '團隊預判用途（多數）', '執行長判斷', '執行長最終用途', '驗證模式', '執行長理由', '執行長關鍵因素', '一致程度', '差異原因'];
   const rows = photos().map(p => { const v = S.validations.get(p.id) || {}, d = S.disagreements.get(p.id) || {}, cs = classOf(p.id).filter(hasClass);
-    return [p.id, p.demo ? 'yes' : '', p.date, nameOf(p.researcher), momentsOf(p).map(k => MOM[k]?.en), arr(p.sceneIds), arr(p.sceneIds).map(i => S.scenes.get(i)?.name), ...OBS.map(o => p.obs?.[o.k] || ''), ...VISUAL.map(x => p.visual?.[x.k] || ''), arr(p.values), p.obsNote, p.interpNote, ...CONSENT_KEYS.map(c => p.consent?.[c.k] || ''), cs.map(c => nameOf(c.researcher)), arr(teamUsages(p.id)).map(u => USE[u].en), v.verdict || '', arr(v.final).map(u => USE[u]?.en), v.mode || '', v.reason || '', arr(v.keyFactors), agreement(p.id) || '', arr(d.cats)]; });
+    return [p.id, p.demo ? '是' : '', p.date, nameOf(p.researcher), momentsOf(p).map(k => MOM[k]?.zh), arr(p.sceneIds), arr(p.sceneIds).map(i => S.scenes.get(i)?.name), ...OBS.map(o => p.obs?.[o.k] || ''), ...VISUAL.map(x => p.visual?.[x.k] || ''), arr(p.values), p.obsNote, p.interpNote, ...CONSENT_KEYS.map(c => p.consent?.[c.k] || ''), cs.map(c => nameOf(c.researcher)), arr(teamUsages(p.id)).map(u => USE[u].zh), VERDICT[v.verdict]?.zh || '', arr(v.final).map(u => USE[u]?.zh), v.mode ? (v.mode === 'independent' ? '獨立判斷' : '標準') : '', v.reason || '', arr(v.keyFactors), AGREE[agreement(p.id)]?.zh || '', arr(d.cats).map(c => DIS_CAT.find(x => x.k === c)?.zh || c)]; });
   save('photo-research-photos-' + todayStr() + '.csv', csv([head, ...rows]));
 }
 function exportClassCSV() {
-  const head = ['PhotoID', 'Researcher', 'PredictedUsages', 'ReviewStatus', ...USAGES.flatMap(u => [u.en + '_factors', u.en + '_why']), 'WhyNotOtherUsages', 'Uncertain', 'Hypothesis', 'BriefReason', 'Confidence', 'UpdatedAt', 'RevisionCount'];
-  const rows = [...S.classifications.values()].filter(hasClass).map(c => [c.photoId, nameOf(c.researcher), arr(c.usages).map(u => USE[u]?.en), c.review ? REVIEW[c.review] : '', ...USAGES.flatMap(u => [arr(c.reasons?.[u.k]?.factors), c.reasons?.[u.k]?.text || '']), c.whyNot, c.uncertain, c.hypothesis, c.brief, c.confidence, c.updatedAt ? new Date(c.updatedAt).toISOString() : '', arr(c.history).length]);
+  const head = ['照片編號', '研究者', '預判用途', '檢視狀態', ...USAGES.flatMap(u => [u.zh + '_因素', u.zh + '_理由']), '為何不適合其他用途', '不確定之處', '分類假設', '簡短理由', '信心程度', '更新時間', '修訂次數'];
+  const rows = [...S.classifications.values()].filter(hasClass).map(c => [c.photoId, nameOf(c.researcher), arr(c.usages).map(u => USE[u]?.zh), c.review ? REVIEW[c.review] : '', ...USAGES.flatMap(u => [arr(c.reasons?.[u.k]?.factors), c.reasons?.[u.k]?.text || '']), c.whyNot, c.uncertain, c.hypothesis, c.brief, CONF[c.confidence] || '', c.updatedAt ? new Date(c.updatedAt).toISOString() : '', arr(c.history).length]);
   save('photo-research-classifications-' + todayStr() + '.csv', csv([head, ...rows]));
 }
 function exportJSON() {
-  const out = { exportedAt: new Date().toISOString(), schema: 'moment-photo-research/v1', note: 'Photo binaries are not included; assetId links each record to the private photo store.' };
+  const out = { exportedAt: new Date().toISOString(), schema: 'moment-photo-research/v1', note: '不含照片檔案；每筆紀錄透過照片識別碼對應到私有照片儲存。' };
   COLS.forEach(c => out[c] = [...S[c].values()]);
   save('photo-research-' + todayStr() + '.json', JSON.stringify(out, null, 2));
 }

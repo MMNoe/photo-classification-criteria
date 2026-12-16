@@ -1,10 +1,10 @@
-# Moment-based Photo Research Toolkit（本機版）
+# 照片研究工具（本機版）
 
 日照中心照片用途分類研究的工作空間，用於三階段研究：
 
-- Stage 1：Moment-based Photo Collection
-- Stage 2：Researcher-led Classification
-- Stage 3：Expert Validation
+- 階段一：以時刻為基礎的照片收集
+- 階段二：研究者主導的分類
+- 階段三：專家驗證
 
 另外也包含差異分析、研究發現、分類標準與研究問題等頁面。
 
@@ -14,7 +14,7 @@
 
 第一次打開時，在「研究總覽」按下其中一個按鈕即可開始：
 
-- 「建立 6 類 Moments 與 50 個預定義 Visual Scenes」：只建立預定義的 Moments 與畫面。
+- 「建立 6 類時刻與 50 個預定義畫面」：只建立預定義的時刻與畫面。
 - 「同時載入虛構示範資料」：另外加入一組示範資料。示範資料是插圖與虛構人物，可以在「專案設定」一鍵移除。
 
 ## 資料存在哪裡
@@ -43,6 +43,6 @@
 - `index.html`：頁面骨架
 - `css/app.css`：樣式
 - `js/standalone.js`：本機儲存（IndexedDB）
-- `js/const.js`：Moments、Visual Scenes、觀察維度等研究架構，以及虛構示範資料
+- `js/const.js`：時刻、畫面、觀察維度等研究架構，以及虛構示範資料
 - `js/core.js`：資料存取、渲染、匯出
 - `js/views1.js`、`js/views2.js`：各頁面
