@@ -2,7 +2,7 @@
 /* ================= Stage 2 — Researcher-led Classification ================= */
 VIEWS.classify = () => {
   const C = UI.cls;
-  const head = `<header class="vh"><div><h1>研究者分類</h1><p class="lead">每位研究者獨立記錄預判用途與理由。不強制單一用途，也不會覆蓋他人的判斷。</p></div></header>
+  const head = `<header class="vh"><div><h1>研究者分類</h1></div></header>
   <div class="tabs"><button class="${C.tab === 'batch' ? 'on' : ''}" data-act="ui" data-k="cls.tab" data-v="batch">批次分類</button><button class="${C.tab === 'single' ? 'on' : ''}" data-act="ui" data-k="cls.tab" data-v="single">單張詳細分類</button><button class="${C.tab === 'sets' ? 'on' : ''}" data-act="ui" data-k="cls.tab" data-v="sets">照片組 (${S.sets.size})</button></div>`;
   if (C.tab === 'sets') return head + setsView();
   if (C.tab === 'batch') return head + batchView();
