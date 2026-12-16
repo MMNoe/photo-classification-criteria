@@ -1,98 +1,15 @@
 'use strict';
 const VIEWS = {};
-const lead = () => ROLE === 'lead';
 
-/* ================= Research Overview ================= */
-VIEWS.overview = () => {
-  const pr = project(), ps = photos(), scs = scenes().filter(s => s.predefined);
-  const allSc = scenes();
-  if (!allSc.length) return `<section class="hero"><h1>照片研究工具</h1><p class="lead">日照中心照片用途分類研究的工作空間。專案尚未初始化。</p>
-    ${lead() ? `<div class="row"><button class="btn pri" data-act="initProject">建立 6 類時刻與 50 個預定義畫面</button><button class="btn" data-act="loadDemo">同時載入虛構示範資料</button></div>` : '<p class="mute">請研究主持人到「專案設定」初始化專案。</p>'}</section>`;
-  const collected = scs.filter(s => sceneStatus(s) !== 'none').length;
-  const classified = ps.filter(p => classOf(p.id).some(hasClass)).length;
-  const waiting = ps.filter(isQueued).length;
-  const ag = ps.map(p => agreement(p.id)).filter(Boolean);
-  const cnt = k => ag.filter(a => a === k).length;
-  const unknowns = [...S.insights.values()].filter(i => INS_KIND[i.kind]?.side === 'unknown' && i.status !== 'resolved');
-  const stage = pr.stage || 1;
-  const untagged = [...S.validations.values()].filter(v => ['partial', 'disagree'].includes(agreement(v.photoId)) && !arr(S.disagreements.get(v.photoId)?.cats).length).length;
-  const byMoment = MOMENTS.map(m => ({ m, n: ps.filter(p => momentsOf(p).includes(m.k)).length, sc: allSc.filter(s => s.moment === m.k), done: allSc.filter(s => s.moment === m.k && sceneStatus(s) !== 'none').length })).filter(x => x.sc.length || x.n);
-  const maxN = Math.max(1, ...byMoment.map(x => x.n));
-  const missing = scs.filter(s => sceneStatus(s) === 'none');
-  const tasks = [
-    missing.length && [`${missing.length} 個預定義畫面尚未收集`, 'checklist'],
-    ps.length - classified > 0 && [`${ps.length - classified} 張照片尚未完成研究者分類`, 'classify'],
-    waiting && [`${waiting} 張照片等待執行長驗證`, 'validate'],
-    untagged && [`${untagged} 個分類差異尚未標記原因`, 'disagree'],
-    unknowns.length && [`${unknowns.length} 個未知待探索`, 'questions'],
-    ps.filter(p => !p.obs?.subject).length && [`${ps.filter(p => !p.obs?.subject).length} 張照片尚未記錄觀察維度`, 'library']
-  ].filter(Boolean);
-  const flow = [
-    { n: 1, t: '階段一', s: '以時刻為基礎的照片收集', k: `${ps.length} 張照片 · ${collected}/${scs.length} 畫面`, v: 'checklist' },
-    { n: 2, t: '階段二', s: '研究者主導的分類', k: `${classified} 張已分類`, v: 'classify' },
-    { n: 3, t: '階段三', s: '專家驗證', k: `${S.validations.size} 張已驗證 · ${waiting} 待驗證`, v: 'validate' },
-    { n: 4, t: '反思', s: '研究發現', k: `${S.criteria.size} 條標準 · ${unknowns.length} 個未知`, v: 'findings' }
-  ];
-  return `
-  <section class="hero">
-    <div class="eyebrow">研究目標</div>
-    <h1>${esc(pr.target || '探索日照中心照片的時刻、畫面特徵與用途之間的關係')}</h1>
-    <p class="lead">${esc(pr.scope || '以執行長的照片選擇標準為主要探索範圍，透過三階段研究逐步建立、驗證及修正分類標準。')}</p>
-    <div class="stagebar">${STAGES.map(s => `<button class="stg${s.n === stage ? ' on' : ''}${s.n < stage ? ' past' : ''}" ${lead() ? `data-act="setStage" data-n="${s.n}"` : 'disabled'}><b>階段 ${s.n}</b><span>${esc(s.zh)}</span></button>`).join('')}</div>
-  </section>
-  <section class="flow" aria-label="研究流程">
-    ${flow.map((f, i) => `<a class="fnode${f.n === stage ? ' cur' : ''}" href="#${f.v}"><small>${f.t}</small><b>${f.s}</b><span>${esc(f.k)}</span></a>${i < 3 ? '<i class="farr" aria-hidden="true"></i>' : ''}`).join('')}
-    <div class="floop"><span>觀察 → 假設 → 分類 → 驗證 → 反思 → <b>新的研究問題</b></span><a href="#questions">回到階段一補充素材 ↺</a></div>
-  </section>
-  <section class="kpis">
-    ${[['照片', ps.length, '已收集'], ['畫面覆蓋', collected + '/' + scs.length, '預定義畫面已收集'], ['已分類', classified, '完成初步分類'], ['待驗證', waiting, '等待執行長驗證'], ['一致', cnt('agree'), '分類一致'], ['不一致', cnt('disagree') + cnt('partial'), `不一致 ${cnt('disagree')} · 部分 ${cnt('partial')}`], ['未知', unknowns.length, '尚未解答']].map(k => `<div class="kpi"><small>${k[0]}</small><b>${k[1]}</b><span>${k[2]}</span></div>`).join('')}
-  </section>
-  <div class="cols2">
-    <section class="card">
-      <h2>各時刻收集進度</h2>
-      <p class="note">一張照片可屬於多個時刻，因此加總會大於照片總數。</p>
-      ${byMoment.map(x => `<div class="bar"><span class="bl">${mTag(x.m.k)}</span><span class="bt"><i style="width:${x.n / maxN * 100}%;background:${x.m.c}"></i></span><span class="bn">${x.n} 張 · ${x.done}/${x.sc.length} 畫面</span></div>`).join('')}
-    </section>
-    <section class="card">
-      <h2>下一步研究任務</h2>
-      ${tasks.length ? `<ul class="tasks">${tasks.map(t => `<li><a href="#${t[1]}">${esc(t[0])}</a></li>`).join('')}</ul>` : '<p class="mute">目前沒有待辦事項。</p>'}
-      <h3>尚未解答的未知</h3>
-      ${unknowns.slice(0, 5).map(u => `<div class="mini"><span class="k">${esc(INS_KIND[u.kind].zh)}</span>${esc(u.title)}</div>`).join('') || '<p class="mute">尚無。</p>'}
-      ${unknowns.length > 5 ? `<a href="#questions" class="more">查看全部 ${unknowns.length} 個</a>` : ''}
-    </section>
-  </div>
-  <section class="card">
-    <h2>尚未收集的預定義畫面 <span class="mute">${missing.length}</span></h2>
-    ${MOMENTS.map(m => { const ms = missing.filter(s => s.moment === m.k); return ms.length ? `<div class="miss"><div>${mTag(m.k)}</div><div class="chips">${ms.map(s => `<a class="chip ghost" href="#checklist" data-act="gotoScene" data-id="${esc(s.id)}">${esc(s.code)} ${esc(s.name)}</a>`).join('')}</div></div>` : ''; }).join('') || '<p class="mute">所有預定義畫面都已有照片。</p>'}
-  </section>`;
-};
-ACT.setStage = el => { patch('config', 'project', 'stage', Number(el.dataset.n)); };
-ACT.gotoScene = el => { UI.chk.open[el.dataset.id] = true; UI.chk.moment = ''; location.hash = 'checklist'; setTimeout(() => document.getElementById('sc-' + el.dataset.id)?.scrollIntoView({ block: 'center' }), 120); };
-
-async function initProject(withDemo) {
+/* 第一次開啟時自動建立預定義畫面 */
+async function initProject() {
   if (!canWrite()) return;
   setSync('建立中…');
   const have = new Set(S.scenes.keys());
   for (const s of seedScenes()) if (!have.has(s.id)) { await put('scenes', s.id, s); }
   if (!S.config.get('project')) await put('config', 'project', { target: '探索日照中心照片的時刻、畫面特徵與用途之間的關係', scope: '以執行長的照片選擇標準為主要探索範圍，透過三階段研究逐步建立、驗證及修正分類標準。', stage: 1, targetPerScene: 3, createdAt: Date.now() });
-  if (withDemo) {
-    const D = demoData();
-    await put('scenes', D.unexpected.id, D.unexpected);
-    for (const p of D.photos) await put('photos', p.id, p);
-    for (const c of D.cls) await put('classifications', c.id, c);
-    for (const v of D.vals) await put('validations', v.id, v);
-    for (const x of D.dis) await put('disagreements', x.id, x);
-    for (const x of D.crit) await put('criteria', x.id, x);
-    for (const x of D.ins) await put('insights', x.id, x);
-    for (const x of D.sets) await put('sets', x.id, x);
-    for (const x of D.comps) await put('comparisons', x.id, x);
-    await patch('photos', 'P-DEMO-09', 'queue', 'standard'); await patch('photos', 'P-DEMO-04', 'queue', 'independent'); await patch('photos', 'P-DEMO-02', 'queue', 'standard');
-  }
-  toast(withDemo ? '已建立預定義畫面並載入虛構示範資料' : '已建立預定義畫面');
+  setSync('已建立預定義畫面', 'ok');
 }
-ACT.initProject = () => initProject(false);
-ACT.loadDemo = () => confirmBox('將寫入 16 張虛構示範照片（插圖）及對應的分類、驗證與研究發現。所有示範資料都標示「示範」，可在專案設定一鍵移除。', () => initProject(true));
-
 /* ================= Checklist ================= */
 VIEWS.checklist = () => {
   const all = scenes(); const f = UI.chk.moment;
